@@ -137,15 +137,20 @@ class TestJettyVersionsMatchApt(unittest.TestCase):
                 '%s: distribution.yaml says %s, apt ships %s'
                 % (repo, actual, expected))
 
-    def test_release_tag_uses_upstream_version(self):
-        """The Debian revision must not leak into the release tag."""
+    def test_release_tag_is_the_upstream_version(self):
+        """Tags are literal <package>_<version without the Debian revision>."""
         for repo in sorted(self.repositories):
             release = self.repositories[repo].get('release') or {}
             tag = (release.get('tags') or {}).get('release', '')
-            self.assertIn(
-                '{upstream_version}', tag,
-                '%s release tag %r must use {upstream_version}, not {version}'
+            version = release.get('version', '')
+            self.assertNotIn(
+                '{', tag,
+                '%s release tag %r must be a literal tag, not a template'
                 % (repo, tag))
+            self.assertTrue(
+                tag.endswith('_' + version.split('-')[0]),
+                '%s release tag %r does not end with the upstream part of %s'
+                % (repo, tag, version))
 
 
 class TestJettyReleasedOnResolute(unittest.TestCase):

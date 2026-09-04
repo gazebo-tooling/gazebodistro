@@ -78,8 +78,8 @@ assertion failure in the test suite.
 1. `collection-jetty.yaml`, in the repository root, so the source build picks
    the repository up.
 2. `rosdistro/jetty/distribution.yaml`: a `source:` entry, and a `release:`
-   block whose `tags.release` uses `{upstream_version}` and whose `version` is
-   the exact Debian version apt ships.
+   block whose `tags.release` is the literal release tag and whose `version`
+   is the exact Debian version apt ships.
 3. `APT_PACKAGE` in `test/test_jetty_versions.py`: the distribution file's
    repository name mapped to its binary package name in the apt repository.
 4. `EXPECTED_PACKAGES` in `test/test_rosdistro_api.py`: every package the
@@ -90,8 +90,11 @@ assertion failure in the test suite.
 
 - `source.version` is the stable branch; `release.version` is the exact Debian
   version shipped for Ubuntu Noble on `packages.osrfoundation.org`.
-- `tags.release` uses `{upstream_version}`, never `{version}`, so the Debian
-  revision stays out of the tag: `5.1.1-2` resolves to `gz-cmake5_5.1.1`.
+- `tags.release` is the literal tag `<package>_<upstream version>`, so the
+  Debian revision stays out of it: version `5.1.1-2` pairs with `gz-cmake5_5.1.1`.
+  Update the tag together with the version; a test checks they agree. Literal
+  tags keep ros_buildfarm's CI jobs, which only expand `{package}` and
+  `{version}`, working unchanged.
 - `release.url` points at the **source** repository. Gazebo's
   `gazebo-release/*-release` repositories hold Debian templates on branches and
   carry no tags, so they cannot serve manifests to `rosdistro_build_cache`. This
