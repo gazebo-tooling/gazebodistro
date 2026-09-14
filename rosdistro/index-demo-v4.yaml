@@ -1,0 +1,37 @@
+%YAML 1.1
+# Index for the REP-2015 non-ROS downstream test.
+#
+# Lists jetty and my_gazebo_demo_distribution and nothing else: the point of
+# this file is that no ROS distribution appears in it. The jetty entry is a
+# copy of the one in index-v4.yaml and points at the same distribution file
+# and cache, so the two indexes share them.
+#
+# The parent must live in this same index: the rosdistro fork resolves
+# `extends` in DistributionCache.__init__ by calling get_distribution_cache()
+# on the same index and ignores any index_url given in the extends element.
+---
+type: index
+version: 4
+distributions:
+  jetty:
+    distribution:
+      - jetty/distribution.yaml
+    distribution_cache: jetty-cache.yaml.gz
+    distribution_status: active
+    distribution_type: ros2
+    python_version: 3
+  my_gazebo_demo_distribution:
+    distribution:
+      - my_gazebo_demo_distribution/distribution.yaml
+    # Regenerate with, from the rosdistro/ directory:
+    #   python3 -m rosdistro.cli.rosdistro_build_cache --preclean \
+    #     index-demo-v4.yaml my_gazebo_demo_distribution
+    # Needs a rosdistro that parses distribution file version 3.
+    distribution_cache: my_gazebo_demo_distribution-cache.yaml.gz
+    distribution_status: active
+    # This distribution has nothing to do with ROS, but ros_buildfarm's
+    # ci_job.py asserts distribution_type is 'ros1' or 'ros2' and defaults to
+    # 'ros1'. There is no value meaning "not a ROS distribution", so it claims
+    # ros2 and inherits ROS_VERSION=2. Reported as a REP-2015 finding.
+    distribution_type: ros2
+    python_version: 3

@@ -1,0 +1,31 @@
+%YAML 1.1
+# my_gazebo_demo_distribution - a downstream of Gazebo Jetty with no ROS
+# lineage. See REP 143 for the file format and REP 2015 for `extends`.
+#
+# This distribution exists to show that the REP-2015 extension mechanism is
+# not ROS-specific: one package, depending on a package that lives in the
+# parent distribution, resolved and built by a ros_buildfarm CI job.
+---
+type: distribution
+version: 3
+extends:
+  - distro_name: jetty
+    extension_method: source_rebuild
+# Exactly what jetty lists. A platform the parent does not have makes
+# merge_extends warn once per platform on every run.
+release_platforms:
+  ubuntu:
+    - noble
+    - resolute
+repositories:
+  gz-demo-math:
+    release:
+      tags:
+        release: gz-demo-math_1.0.0
+      url: https://github.com/j-rivero/gz-demo-math.git
+      version: 1.0.0
+    source:
+      type: git
+      url: https://github.com/j-rivero/gz-demo-math
+      version: main
+    status: maintained

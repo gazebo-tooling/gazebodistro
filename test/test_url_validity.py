@@ -220,6 +220,13 @@ class TestShouldCheckPath(unittest.TestCase):
     def test_compressed_cache_is_skipped(self):
         self.assertFalse(should_check_path('rosdistro/jetty-cache.yaml.gz'))
 
+    def test_demo_index_is_skipped(self):
+        self.assertFalse(should_check_path('rosdistro/index-demo-v4.yaml'))
+
+    def test_demo_distribution_is_skipped(self):
+        self.assertFalse(should_check_path(
+            'rosdistro/my_gazebo_demo_distribution/distribution.yaml'))
+
 
 class TestUrlValidity(unittest.TestCase):
 

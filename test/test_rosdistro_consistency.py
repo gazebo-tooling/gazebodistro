@@ -37,14 +37,25 @@ ROSDISTRO_DIR = os.path.join(REPO_ROOT, 'rosdistro')
 
 
 def find_rosdistro_distributions():
-    """Return (distro_name, distribution.yaml path) for each rosdistro distro."""
+    """Return (distro_name, distribution.yaml path) for each rosdistro distro.
+
+    Skips REP-2015 extension distributions (version 3 with an `extends`
+    block): those resolve everything but their own repositories through a
+    parent distribution and have no collection-<distro>.yaml of their own to
+    mirror, so the checks in this module do not apply to them.
+    """
     distributions = []
     if not os.path.isdir(ROSDISTRO_DIR):
         return distributions
     for name in sorted(os.listdir(ROSDISTRO_DIR)):
         path = os.path.join(ROSDISTRO_DIR, name, 'distribution.yaml')
-        if os.path.isfile(path):
-            distributions.append((name, path))
+        if not os.path.isfile(path):
+            continue
+        with open(path) as f:
+            distribution = yaml.safe_load(f)
+        if distribution.get('version') == 3 and distribution.get('extends'):
+            continue
+        distributions.append((name, path))
     return distributions
 
 
@@ -115,6 +126,15 @@ class TestRosdistroMirrorsCollection(unittest.TestCase):
                     'rosdistro/%s/distribution.yaml: %s is not in collection-%s.yaml '
                     'and has no release version, so it is neither built from source '
                     'nor released' % (distro, repo, distro))
+
+    def test_extension_distributions_are_skipped(self):
+        # my_gazebo_demo_distribution (REP-2015, version 3, extends jetty) has
+        # no collection-my_gazebo_demo_distribution.yaml and is not expected
+        # to; jetty (version 2, no extends) still goes through this module's
+        # checks as before.
+        names = dict(find_rosdistro_distributions())
+        self.assertNotIn('my_gazebo_demo_distribution', names)
+        self.assertIn('jetty', names)
 
 
 if __name__ == '__main__':
