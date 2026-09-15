@@ -111,7 +111,12 @@ jobs:
       run: |
         python3 -m rosdistro.cli.rosdistro_build_cache --preclean \
           index-demo-v4.yaml my_gazebo_demo_distribution
+    # Only the plain YAML is compared: gzip embeds an mtime, so a rebuilt .gz
+    # always differs. test_compressed_cache_matches_the_plain_cache, in the
+    # extension-tests job, is what checks the .gz still matches this file.
     - name: Fail if the committed cache is stale
       run: |
         git diff --exit-code -- rosdistro/my_gazebo_demo_distribution-cache.yaml \
-          || { echo "::error::my_gazebo_demo_distribution-cache.yaml is stale."; exit 1; }
+          || { echo "::error::rosdistro/my_gazebo_demo_distribution-cache.yaml is stale. Regenerate it:"; \
+               echo "::error::  cd rosdistro && python3 -m rosdistro.cli.rosdistro_build_cache --preclean index-demo-v4.yaml my_gazebo_demo_distribution"; \
+               exit 1; }

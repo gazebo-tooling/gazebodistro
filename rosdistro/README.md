@@ -14,6 +14,10 @@ the format ROS tooling understands.
 | `jetty-cache.yaml.gz` | Generated cache. What `index-v4.yaml` points at. |
 | `lyrical-cache.yaml` | Generated cache for ROS 2 Lyrical extending Jetty (REP-2015 test). Reviewable copy. |
 | `lyrical-cache.yaml.gz` | Same, what `index-v4.yaml` points at. |
+| `index-demo-v4.yaml` | A second index, listing Jetty and `my_gazebo_demo_distribution` and nothing else, for the REP-2015 test that no ROS distribution need be involved. Shares Jetty's distribution file and cache with `index-v4.yaml`. |
+| `my_gazebo_demo_distribution/distribution.yaml` | A distribution with no ROS lineage holding one package, `gz-demo-math`, which `extends` Jetty. Version 3, so it needs a rosdistro that parses that format. |
+| `my_gazebo_demo_distribution-cache.yaml` | Generated cache. The reviewable, diffable copy. |
+| `my_gazebo_demo_distribution-cache.yaml.gz` | Generated cache. What `index-demo-v4.yaml` points at. |
 
 ## Using it
 
@@ -65,7 +69,17 @@ python3 -m rosdistro.cli.rosdistro_build_cache --preclean index-v4.yaml jetty
 ```
 
 Needs `python3-rosdistro`. The command writes into the current working
-directory, hence the `cd`. Commit both output files. `--preclean` rebuilds
+directory, hence the `cd`.
+
+The demo distribution is rebuilt the same way but from its own index, and the
+stock library will NOT do: a version-3 distribution file needs a rosdistro that
+parses that format, so use the fork the extension tests pin.
+
+```bash
+cd rosdistro
+python3 -m rosdistro.cli.rosdistro_build_cache --preclean \
+    index-demo-v4.yaml my_gazebo_demo_distribution
+``` Commit both output files. `--preclean` rebuilds
 every entry from the git tags rather than reusing the committed cache, which is
 what CI does and how a `tags.release` prefix naming a tag that does not exist
 gets caught.
