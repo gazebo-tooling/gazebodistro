@@ -21,9 +21,9 @@ repositories:
   gz-demo-math:
     release:
       tags:
-        release: gz-demo-math_1.0.0
+        release: gz-demo-math_1.0.1
       url: https://github.com/j-rivero/gz-demo-math.git
-      version: 1.0.0
+      version: 1.0.1
     source:
       type: git
       url: https://github.com/j-rivero/gz-demo-math

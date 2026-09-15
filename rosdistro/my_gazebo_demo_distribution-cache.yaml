@@ -7,12 +7,12 @@ distribution_file:
     - noble
     - resolute
   repositories:
-    gz-demo-math: {release: {tags: {release: gz-demo-math_1.0.0}, url: 'https://github.com/j-rivero/gz-demo-math.git', version: 1.0.0}, source: {type: git, url: 'https://github.com/j-rivero/gz-demo-math', version: main}, status: maintained}
+    gz-demo-math: {release: {tags: {release: gz-demo-math_1.0.1}, url: 'https://github.com/j-rivero/gz-demo-math.git', version: 1.0.1}, source: {type: git, url: 'https://github.com/j-rivero/gz-demo-math', version: main}, status: maintained}
   type: distribution
   version: 3
 name: my_gazebo_demo_distribution
 release_package_xmls:
-  gz-demo-math: <?xml version="1.0" ?><?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?><package format="3"><name>gz-demo-math</name><version>1.0.0</version><description>Trivial consumer of Gazebo Math. Exists to prove that a distribution with no ROS lineage can resolve Gazebo dependencies through a REP-2015 extension of Gazebo Jetty.</description><maintainer email="jrivero@honurobotics.com">Jose Luis Rivero</maintainer><license>Apache-2.0</license><buildtool_depend>cmake</buildtool_depend><depend>gz-math</depend><test_depend>gtest</test_depend><export><build_type>cmake</build_type></export></package>
+  gz-demo-math: <?xml version="1.0" ?><?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?><package format="3"><name>gz-demo-math</name><version>1.0.1</version><description>Trivial consumer of Gazebo Math. Exists to prove that a distribution with no ROS lineage can resolve Gazebo dependencies through a REP-2015 extension of Gazebo Jetty.</description><maintainer email="jrivero@honurobotics.com">Jose Luis Rivero</maintainer><license>Apache-2.0</license><buildtool_depend>cmake</buildtool_depend><depend>gz-math</depend><build_depend>gtest</build_depend><test_depend>gtest</test_depend><export><build_type>cmake</build_type></export></package>
 source_repo_package_xmls: {}
 type: cache
 version: 2

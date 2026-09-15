@@ -125,11 +125,16 @@ class TestDemoExtendsJetty(unittest.TestCase):
         self.assertEqual(EXPECTED_WALK, got)
 
     def test_release_tag_is_literal(self):
+        # The point is that the tag is a literal, not a '{upstream_version}'
+        # template that only stock ros_buildfarm knows how to expand. Deriving
+        # the expectation from the declared version keeps that check honest
+        # across releases instead of pinning one version number here, and also
+        # catches a tag that has drifted away from the version field.
         package = self.demo.release_packages[PACKAGE]
-        repo = self.demo.repositories[package.repository_name]
-        self.assertEqual(
-            'gz-demo-math_1.0.0',
-            repo.release_repository.get_release_tag(PACKAGE))
+        release = self.demo.repositories[package.repository_name].release_repository
+        tag = release.get_release_tag(PACKAGE)
+        self.assertNotIn('{', tag)
+        self.assertEqual('%s_%s' % (PACKAGE, release.version), tag)
 
     def test_release_platforms_match_jetty_exactly(self):
         # A child listing a platform the parent lacks makes merge_extends warn
