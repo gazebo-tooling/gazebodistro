@@ -89,4 +89,29 @@ jobs:
         python -m pip install --upgrade pip setuptools wheel
         pip install 'rosdistro @ git+https://github.com/KmoM88/rosdistro@436f5429fc1e' PyYAML catkin_pkg pytest
     - name: Run the extension tests
-      run: pytest -v test/test_rosdistro_extension.py
+      run: pytest -v test/test_rosdistro_extension.py test/test_demo_distribution.py
+  demo-cache-freshness:
+    name: Demo distribution cache is up to date
+    runs-on: ubuntu-24.04
+    steps:
+    - uses: actions/checkout@v2
+    - name: Set up Python
+      uses: actions/setup-python@v1
+      with:
+        python-version: '3.12'
+    # Version 3 distribution files need the fork; the stock library asserts.
+    - name: Install the rosdistro fork
+      run: |
+        python -m pip install --upgrade pip setuptools wheel
+        pip install 'rosdistro @ git+https://github.com/KmoM88/rosdistro@436f5429fc1e' PyYAML catkin_pkg
+    # One repository, so --preclean is cheap here and runs on every push. It
+    # rebuilds from the git tag, so a deleted or retagged release fails here.
+    - name: Rebuild the cache
+      working-directory: rosdistro
+      run: |
+        python3 -m rosdistro.cli.rosdistro_build_cache --preclean \
+          index-demo-v4.yaml my_gazebo_demo_distribution
+    - name: Fail if the committed cache is stale
+      run: |
+        git diff --exit-code -- rosdistro/my_gazebo_demo_distribution-cache.yaml \
+          || { echo "::error::my_gazebo_demo_distribution-cache.yaml is stale."; exit 1; }
